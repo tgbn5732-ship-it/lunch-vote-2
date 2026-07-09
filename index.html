@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 점심 메뉴 투표</title>
+    <!-- 고급스러운 Pretendard 폰트 적용 -->
+    <link rel="stylesheet" as="style" crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: linear-gradient(135deg, #fffcf5, #fef2f2, #fffbeb);
+            color: #2d3748;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* 헤더 스타일 */
+        .main-header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: #ffffff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.15);
+            z-index: 10;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.03em;
+        }
+
+        .header-icon {
+            font-size: 26px;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* 본문 영역 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .sections-container {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* 카드 박스 스타일 */
+        .voting-container {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.02);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: #1a202c;
+            border-left: 4px solid #ff6b6b;
+            padding-left: 12px;
+            letter-spacing: -0.02em;
+            align-self: flex-start;
+        }
+
+        /* 메뉴 선택 라디오 그리드 */
+        .menu-options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        /* 메뉴 선택 카드 */
+        .menu-option {
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid rgba(226, 232, 240, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+        }
+
+        .menu-option:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 107, 107, 0.4);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* 선택된 메뉴 스타일 */
+        .menu-option.selected {
+            border-color: #ff6b6b;
+            background: #fffaf8;
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.08);
+            transform: scale(1.02);
+        }
+
+        /* 라디오 버튼 숨김 */
+        .menu-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .menu-option-emoji {
+            font-size: 32px;
+        }
+
+        .menu-option-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-option-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .menu-option-tag {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 2px;
+        }
+
+        /* 체크 마크 표시자 */
+        .check-indicator {
+            margin-left: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .menu-option.selected .check-indicator {
+            border-color: #ff6b6b;
+            background: #ff6b6b;
+        }
+
+        .check-indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            transform: scale(0);
+            transition: transform 0.2s ease;
+        }
+
+        .menu-option.selected .check-indicator::after {
+            transform: scale(1);
+        }
+
+        /* 버튼 액션 그룹 */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+            justify-content: center;
+        }
+
+        /* 투표하기 버튼 */
+        .btn-vote-submit {
+            flex: 2;
+            background: linear-gradient(135deg, #ff8e53, #ff6b6b);
+            color: #ffffff;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.25);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-vote-submit:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.35);
+        }
+
+        .btn-vote-submit:active {
+            transform: translateY(0) scale(1.01);
+        }
+
+        /* 투표 취소 버튼 */
+        .btn-vote-cancel {
+            flex: 1;
+            background: #ffffff;
+            color: #718096;
+            border: 1px solid #e2e8f0;
+            padding: 14px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-vote-cancel:hover {
+            background: #fee2e2;
+            color: #ef4444;
+            border-color: #fca5a5;
+            transform: translateY(-2px);
+        }
+
+        .btn-vote-cancel:active {
+            transform: translateY(0);
+        }
+
+        /* 메뉴 추가 폼 */
+        .add-menu-section {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            padding: 24px 30px;
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        }
+
+        .form-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .input-menu {
+            flex: 1;
+            padding: 12px 18px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.8);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .input-menu:focus {
+            border-color: #ff6b6b;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.15);
+        }
+
+        .btn-add {
+            background: #2d3748;
+            color: #ffffff;
+            border: none;
+            padding: 12px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add:hover {
+            background: #1a202c;
+            transform: translateY(-1px);
+        }
+
+        /* 결과 표시 영역 */
+        .results-container {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.01);
+        }
+
+        .result-item {
+            margin-bottom: 18px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .result-label {
+            font-weight: 700;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-value {
+            font-weight: 800;
+            color: #ff6b6b;
+        }
+
+        .result-progress-container {
+            width: 100%;
+            height: 10px;
+            background: #edf2f7;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .result-progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff8e53, #ff6b6b);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 푸터 스타일 */
+        .main-footer {
+            background: #fdfbf7;
+            color: #a0aec0;
+            padding: 15px 20px;
+            text-align: center;
+            border-top: 1px solid #f7f4eb;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 10;
+        }
+
+        .main-footer p {
+            margin: 0;
+        }
+
+        /* 반응형 스타일 */
+        @media (max-width: 768px) {
+            .main-header {
+                flex-direction: column;
+                gap: 16px;
+                padding: 20px;
+            }
+
+            .header-nav {
+                flex-direction: row;
+                justify-content: center;
+                gap: 24px;
+                width: 100%;
+            }
+
+            .menu-options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .voting-container,
+            .results-container {
+                padding: 25px 20px;
+            }
+
+            .form-group {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                max-width: 100%;
+            }
+
+            .btn-vote-submit,
+            .btn-vote-cancel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 상단 바 -->
+    <header class="main-header">
+        <h1 class="header-title">
+            <span class="header-icon">🍔</span>
+            오늘의 점심 메뉴 투표
+        </h1>
+        <nav class="header-nav">
+            <a href="#" class="nav-item">홈</a>
+            <a href="#" class="nav-item">랭킹</a>
+            <a href="#" class="nav-item">문의</a>
+        </nav>
+    </header>
+
+    <!-- 본문 내용 -->
+    <main class="main-content">
+        <div class="sections-container">
+            
+            <!-- 투표 섹션 -->
+            <section class="voting-container">
+                <h2 class="section-title">메뉴 선택 후 투표하기</h2>
+                
+                <div class="menu-options-grid" id="menu-options-container">
+                    <!-- 메뉴 선택 카드들이 동적으로 이곳에 들어갑니다 -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-vote-submit" id="submit-vote-btn">
+                        <span>🔥 투표하기</span>
+                    </button>
+                    <button class="btn-vote-cancel" id="cancel-vote-btn">
+                        <span>↩️ 투표 취소</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 새 메뉴 추가 섹션 -->
+            <section class="add-menu-section">
+                <h2 class="section-title" style="border-left-color: #2d3748; margin-bottom: 10px;">원하는 메뉴 직접 추가</h2>
+                <p style="margin: 0; font-size: 14px; color: #718096;">먹고 싶은 메뉴가 목록에 없나요? 자유롭게 추가해서 투표를 유도해 보세요!</p>
+                <div class="form-group">
+                    <input type="text" class="input-menu" id="new-menu-name" placeholder="예: 치킨, 피자, 짜장면..." maxlength="12">
+                    <button class="btn-add" id="add-menu-btn">메뉴 등록</button>
+                </div>
+            </section>
+
+            <!-- 결과 표시 섹션 -->
+            <section class="results-container">
+                <h2 class="section-title">실시간 투표 결과</h2>
+                <div id="results-list">
+                    <!-- 결과 프로그레스 바들이 동적으로 들어갑니다 -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="main-footer">
+        <p>@2026 Lunch Vote Service</p>
+    </footer>
+
+    <!-- 로직 스크립트 -->
+    <script>
+        // 구글 Apps Script 웹 앱 API 주소
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbxgXhvdWAmG_mrgo7SO7TOWk_FLHlEF8B8AWTvrQdMAxF6fd3Bs_XWyTZPMCcNBFpd9hw/exec';
+
+        // 투표 데이터 모델 초기화
+        const voteData = {
+            '비빔밥': 0,
+            '돈까스': 0,
+            '국밥': 0,
+            '샐러드': 0
+        };
+
+        // 기본 제공 메뉴 정보 딕셔너리
+        const menuDetails = {
+            '비빔밥': { emoji: '🍚', tag: '든든한 한식' },
+            '돈까스': { emoji: '🥩', tag: '바삭한 일식' },
+            '국밥': { emoji: '🍲', tag: '따끈한 국물' },
+            '샐러드': { emoji: '🥗', tag: '가볍고 신선하게' }
+        };
+
+        // 음식별 이모지 매핑 딕셔너리 (임의 추가 메뉴용)
+        const emojiMap = {
+            '짜장면': '🍜', '짬뽕': '🍜', '라면': '🍜', '국수': '🍜',
+            '치킨': '🍗', '닭갈비': '🍗', '삼계탕': '🍗',
+            '피자': '🍕',
+            '떡볶이': '🍡', '순대': '🍢', '튀김': '🍤',
+            '김치찌개': '🍲', '된장찌개': '🍲', '부대찌개': '🍲', '국밥': '🍲', '갈비탕': '🍲',
+            '돈까스': '🥩', '삼겹살': '🥩', '소고기': '🥩', '갈비': '🥩',
+            '초밥': '🍣', '회': '🐟',
+            '햄버거': '🍔', '샌드위치': '🥪', '핫도그': '🌭',
+            '파스타': '🍝', '스파게티': '🍝',
+            '카레': '🍛', '덮밥': '🍛', '비빔밥': '🍚', '볶음밥': '🍚', '샐러드': '🥗'
+        };
+
+        // 적절한 이모지 가져오는 함수
+        function getEmoji(name) {
+            for (const key in emojiMap) {
+                if (name.includes(key)) {
+                    return emojiMap[key];
+                }
+            }
+            const randomEmojis = ['🍱', '🥗', '🍲', '🍛', '🍙', '🍢', '🍳', '🍽️', '😋'];
+            return randomEmojis[Math.floor(Math.random() * randomEmojis.length)];
+        }
+
+        // 선택 카드 토글 함수 (전역 연결)
+        window.selectOption = function(element) {
+            document.querySelectorAll('.menu-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            const radio = element.querySelector('input[type="radio"]');
+            if (radio) {
+                radio.checked = true;
+            }
+        };
+
+        // 동적으로 메뉴 카드 및 결과 막대 렌더링하는 함수
+        function renderUI() {
+            const menuOptionsContainer = document.getElementById('menu-options-container');
+            const resultsList = document.getElementById('results-list');
+            
+            // 현재 어떤 라디오 버튼이 체크되어 있었는지 파악해 둡니다.
+            const checkedRadio = document.querySelector('input[name="lunch-menu"]:checked');
+            const previouslySelected = checkedRadio ? checkedRadio.value : null;
+
+            menuOptionsContainer.innerHTML = '';
+            resultsList.innerHTML = '';
+
+            const totalVotes = Object.values(voteData).reduce((sum, v) => sum + v, 0);
+            const menuNames = Object.keys(voteData);
+
+            menuNames.forEach(menu => {
+                const count = voteData[menu];
+                const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                
+                // 상세 매핑 정보가 없으면 기본값 생성
+                const emoji = menuDetails[menu] ? menuDetails[menu].emoji : getEmoji(menu);
+                const tag = menuDetails[menu] ? menuDetails[menu].tag : '새로 추가된 메뉴';
+
+                // 1. 선택지 라디오 카드 렌더링
+                const optionLabel = document.createElement('label');
+                optionLabel.className = 'menu-option';
+                if (previouslySelected === menu) {
+                    optionLabel.classList.add('selected');
+                }
+                optionLabel.setAttribute('onclick', 'selectOption(this)');
+                
+                optionLabel.innerHTML = `
+                    <input type="radio" name="lunch-menu" value="${menu}" ${previouslySelected === menu ? 'checked' : ''}>
+                    <span class="menu-option-emoji">${emoji}</span>
+                    <div class="menu-option-info">
+                        <span class="menu-option-name">${menu}</span>
+                        <span class="menu-option-tag">${tag}</span>
+                    </div>
+                    <div class="check-indicator"></div>
+                `;
+                menuOptionsContainer.appendChild(optionLabel);
+
+                // 2. 결과 막대 프로그레스 바 렌더링
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                resultItem.innerHTML = `
+                    <div class="result-info">
+                        <span class="result-label">${emoji} ${menu}</span>
+                        <span class="result-value">${count}표 (${percentage}%)</span>
+                    </div>
+                    <div class="result-progress-container">
+                        <div class="result-progress-bar" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+                resultsList.appendChild(resultItem);
+            });
+        }
+
+        // 서버에서 최신 투표 결과 불러오기 (GET)
+        async function fetchVoteResults() {
+            try {
+                const response = await fetch(GAS_URL);
+                if (response.ok) {
+                    const data = await response.json();
+                    // 로컬 voteData 객체를 서버 데이터와 동기화
+                    
+                    // 새로 서버에서 발견된 메뉴는 로컬 객체에 키로 등록
+                    Object.keys(data).forEach(key => {
+                        voteData[key] = data[key];
+                    });
+                    
+                    renderUI();
+                }
+            } catch (error) {
+                console.error("데이터 로딩 실패:", error);
+            }
+        }
+
+        // 공통 요청 처리 함수 (투표 또는 취소)
+        async function sendVoteRequest(menuName, isCancel = false) {
+            const submitBtn = document.getElementById('submit-vote-btn');
+            const cancelBtn = document.getElementById('cancel-vote-btn');
+            
+            // 전송 중 UI 처리
+            submitBtn.disabled = true;
+            cancelBtn.disabled = true;
+            if (isCancel) {
+                cancelBtn.innerHTML = '<span>⏳ 취소 중...</span>';
+            } else {
+                submitBtn.innerHTML = '<span>⏳ 투표 중...</span>';
+            }
+
+            try {
+                // 취소 요청은 메뉴명 앞에 마이너스(-)를 붙여서 전송
+                const requestMenu = isCancel ? `-${menuName}` : menuName;
+                const response = await fetch(`${GAS_URL}?menu=${encodeURIComponent(requestMenu)}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // 서버 결과 갱신
+                    Object.keys(data).forEach(key => {
+                        voteData[key] = data[key];
+                    });
+                    renderUI();
+                    
+                    if (isCancel) {
+                        alert(`"${menuName}" 투표가 성공적으로 취소되었습니다.`);
+                    } else {
+                        alert(`"${menuName}"에 성공적으로 투표했습니다!`);
+                    }
+                } else {
+                    alert('서버 오류가 발생했습니다. 다시 시도해 주세요.');
+                }
+            } catch (error) {
+                console.error("통신 실패:", error);
+                alert('서버 연결에 실패했습니다. 네트워크 상태를 확인해 주세요.');
+            } finally {
+                // 버튼 상태 복원 및 선택 해제
+                submitBtn.disabled = false;
+                cancelBtn.disabled = false;
+                submitBtn.innerHTML = '<span>🔥 투표하기</span>';
+                cancelBtn.innerHTML = '<span>↩️ 투표 취소</span>';
+                
+                const checkedRadio = document.querySelector('input[name="lunch-menu"]:checked');
+                if (checkedRadio) checkedRadio.checked = false;
+                document.querySelectorAll('.menu-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+            }
+        }
+
+        // 투표 버튼 클릭 이벤트
+        document.getElementById('submit-vote-btn').addEventListener('click', () => {
+            const selectedRadio = document.querySelector('input[name="lunch-menu"]:checked');
+            if (!selectedRadio) {
+                alert('투표할 점심 메뉴를 선택해 주세요!');
+                return;
+            }
+            sendVoteRequest(selectedRadio.value, false);
+        });
+
+        // 투표 취소 버튼 클릭 이벤트
+        document.getElementById('cancel-vote-btn').addEventListener('click', () => {
+            const selectedRadio = document.querySelector('input[name="lunch-menu"]:checked');
+            if (!selectedRadio) {
+                alert('취소를 진행할 점심 메뉴를 선택해 주세요!');
+                return;
+            }
+            
+            const menuName = selectedRadio.value;
+            // 0표 이하로는 마이너스되지 않도록 방어 로직
+            if (voteData[menuName] <= 0) {
+                alert(`"${menuName}"은 현재 0표이므로 더 이상 투표를 취소할 수 없습니다.`);
+                return;
+            }
+            
+            sendVoteRequest(menuName, true);
+        });
+
+        // 메뉴 추가 버튼 클릭 이벤트
+        document.getElementById('add-menu-btn').addEventListener('click', () => {
+            const newMenuInput = document.getElementById('new-menu-name');
+            const menuName = newMenuInput.value.trim();
+
+            if (!menuName) {
+                alert('추가할 메뉴 이름을 입력해 주세요!');
+                return;
+            }
+
+            // 이미 존재하는 메뉴인 경우
+            if (voteData.hasOwnProperty(menuName)) {
+                alert('이미 목록에 존재하는 메뉴입니다.');
+                return;
+            }
+
+            // 로컬 객체에 0표로 등록 후 즉시 화면에 노출 (이후 투표하면 구글 시트에 자동 기록됨)
+            voteData[menuName] = 0;
+            renderUI();
+            newMenuInput.value = '';
+            alert(`"${menuName}" 메뉴가 추가되었습니다! 목록에서 선택 후 투표해 주세요.`);
+        });
+
+        // 엔터 키 입력 시 메뉴 추가 활성화
+        document.getElementById('new-menu-name').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('add-menu-btn').click();
+            }
+        });
+
+        // 페이지 로드 시 구글 시트에서 최신 투표 현황 읽어오기
+        fetchVoteResults();
+    </script>
+</body>
+
+</html>
